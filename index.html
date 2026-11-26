@@ -1,0 +1,77 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Raed Smart Trader</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b1019;color:#eef2fa;font-family:Arial,sans-serif;padding:18px}
+header{padding:18px 0;border-bottom:1px solid #273247}
+h1{color:#35b98a;font-size:25px}
+.sub{color:#8e9bad}
+.card{background:#151e2c;border:1px solid #29364b;border-radius:14px;padding:17px;margin:16px 0}
+h2{font-size:19px}
+input,select,button{width:100%;padding:13px;margin:7px 0;border-radius:9px;border:1px solid #34445a;background:#0d1521;color:white;font-size:16px}
+button{background:#168c68;border:0;font-weight:bold}
+.demo{color:#ffbd59;font-size:13px}
+.result{font-size:19px;line-height:1.9}
+.green{color:#35d69a}
+.red{color:#ff6d79}
+footer{text-align:center;color:#68778b;margin:30px}
+</style>
+</head>
+<body>
+<header>
+<h1>RAED SMART TRADER</h1>
+<div class="sub">منصة رائد لتحليل الأسهم الأمريكية والسعودية</div>
+</header>
+
+<div class="card">
+<h2>لوحة تحليل الأسهم</h2>
+<p class="demo">⚠️ بيانات تجريبية - ليست أسعار السوق الفعلية</p>
+<label>اختر السوق</label>
+<select id="market">
+<option>السوق الأمريكي</option>
+<option>السوق السعودي</option>
+</select>
+<label>رمز السهم</label>
+<input id="symbol" placeholder="مثال NVDA أو AAPL أو 2222">
+<button onclick="analyze()">تحليل السهم</button>
+</div>
+
+<div class="card">
+<h2>نتيجة التحليل</h2>
+<div id="result" class="result">
+بانتظار إدخال رمز السهم...
+</div>
+</div>
+
+<div class="card">
+<h2>قواعد إدارة المخاطر</h2>
+<p>• تحديد نقطة الدخول قبل الصفقة.</p>
+<p>• تحديد وقف الخسارة.</p>
+<p>• حساب الربح والخسارة المحتملة.</p>
+<p>• عدم الدخول عند غياب فرصة واضحة.</p>
+</div>
+
+<footer>RAED SMART TRADER © 2026</footer>
+
+<script>
+function analyze(){
+const symbol=document.getElementById('symbol').value.trim();
+const market=document.getElementById('market').value;
+if(!symbol){
+alert('أدخل رمز السهم أولاً');
+return;
+}
+document.getElementById('result').innerHTML=
+'<b>السهم: '+symbol.toUpperCase()+'</b><br>'+
+'السوق: '+market+'<br>'+
+'<span class="demo">لا توجد بيانات سوق مباشرة متصلة حالياً.</span><br>'+
+'لا يمكن إصدار توصية شراء أو بيع دون بيانات موثوقة.';
+}
+</script>
+</body>
+</html>
