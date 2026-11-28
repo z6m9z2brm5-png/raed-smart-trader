@@ -3,20 +3,22 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Raed Smart Trader</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RAED SMART TRADER</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#0b1019;color:#eef2fa;font-family:Arial,sans-serif;padding:18px}
-header{padding:18px 0;border-bottom:1px solid #273247}
-h1{color:#35b98a;font-size:25px}
+body{margin:0;padding:18px;background:#0b1019;color:#eef2fa;font-family:Arial,sans-serif}
+header{text-align:center;padding:15px;border-bottom:1px solid #29364b}
+h1{color:#55bd98;font-size:25px}
 .sub{color:#8e9bad}
-.card{background:#151e2c;border:1px solid #29364b;border-radius:14px;padding:17px;margin:16px 0}
-h2{font-size:19px}
-input,select,button{width:100%;padding:13px;margin:7px 0;border-radius:9px;border:1px solid #34445a;background:#0d1521;color:white;font-size:16px}
-button{background:#168c68;border:0;font-weight:bold}
+.card{background:#151e2c;border:1px solid #29364b;border-radius:18px;padding:20px;margin:18px 0}
+h2{font-size:21px}
+label{display:block;margin:16px 0 8px}
+input,select,button{width:100%;padding:14px;margin:5px 0;border-radius:10px;font-size:16px}
+input,select{background:#0b1019;color:white;border:1px solid #40516b}
+button{background:#168c68;color:white;border:0;font-weight:bold;cursor:pointer}
 .demo{color:#ffbd59;font-size:13px}
-.result{font-size:19px;line-height:1.9}
+.result{font-size:17px;line-height:2;overflow-wrap:anywhere}
 .green{color:#35d69a}
 .red{color:#ff6d79}
 footer{text-align:center;color:#68778b;margin:30px}
@@ -30,48 +32,96 @@ footer{text-align:center;color:#68778b;margin:30px}
 
 <div class="card">
 <h2>لوحة تحليل الأسهم</h2>
-<p class="demo">⚠️ بيانات تجريبية - ليست أسعار السوق الفعلية</p>
 <label>اختر السوق</label>
 <select id="market">
-<option>السوق الأمريكي</option>
-<option>السوق السعودي</option>
+<option value="us">السوق الأمريكي</option>
+<option value="sa">السوق السعودي</option>
 </select>
+
 <label>رمز السهم</label>
-<input id="symbol" placeholder="مثال NVDA أو AAPL أو 2222">
+<input id="symbol" placeholder="مثال AAPL أو NVDA أو 2222">
+
 <button onclick="analyze()">تحليل السهم</button>
+<p class="demo">البيانات المعروضة أسعار سوق، وليست توصية شراء أو بيع.</p>
 </div>
 
 <div class="card">
 <h2>نتيجة التحليل</h2>
-<div id="result" class="result">
-بانتظار إدخال رمز السهم...
-</div>
+<div id="result" class="result">بانتظار إدخال رمز السهم...</div>
 </div>
 
 <div class="card">
 <h2>قواعد إدارة المخاطر</h2>
-<p>• تحديد نقطة الدخول قبل الصفقة.</p>
-<p>• تحديد وقف الخسارة.</p>
-<p>• حساب الربح والخسارة المحتملة.</p>
-<p>• عدم الدخول عند غياب فرصة واضحة.</p>
+<p>• حدد نقطة الدخول قبل الصفقة.</p>
+<p>• حدد وقف الخسارة.</p>
+<p>• احسب الربح والخسارة المحتملة.</p>
+<p>• لا تدخل عند غياب فرصة واضحة.</p>
 </div>
 
 <footer>RAED SMART TRADER © 2026</footer>
 
 <script>
-function analyze(){
-const symbol=document.getElementById('symbol').value.trim();
-const market=document.getElementById('market').value;
-if(!symbol){
-alert('أدخل رمز السهم أولاً');
-return;
-}
-document.getElementById('result').innerHTML=
-'<b>السهم: '+symbol.toUpperCase()+'</b><br>'+
-'السوق: '+market+'<br>'+
-'<span class="demo">لا توجد بيانات سوق مباشرة متصلة حالياً.</span><br>'+
-'لا يمكن إصدار توصية شراء أو بيع دون بيانات موثوقة.';
+const API="https://raed-smart-trader-api.kdd62b2fp8.workers.dev";
+
+async function analyze(){
+ const symbol=document.getElementById("symbol").value.trim().toUpperCase();
+ const market=document.getElementById("market").value;
+ const result=document.getElementById("result");
+
+ if(!symbol){
+  result.textContent="أدخل رمز السهم أولاً.";
+  return;
+ }
+
+ result.textContent="جاري جلب بيانات السهم...";
+
+ try{
+  const path=market==="us"
+   ? "/api/us/quote?symbol="
+   : "/api/quote?symbol=";
+
+  const response=await fetch(API+path+encodeURIComponent(symbol));
+  const data=await response.json();
+
+  if(!response.ok || data.error){
+   throw new Error(data.error || "تعذر جلب البيانات");
+  }
+
+  let price,change,changePercent,time;
+
+  if(market==="us"){
+   const trade=data.trade || {};
+   const quote=data.quote || {};
+   price=trade.p ?? quote.ap ?? quote.bp ?? data.price;
+   time=trade.t || quote.t || data.timestamp;
+  }else{
+   price=data.price;
+   change=data.change;
+   changePercent=data.change_percent;
+   time=data.updated_at;
+  }
+
+  if(price===undefined || price===null){
+   throw new Error("لم يصل سعر السهم في الاستجابة");
+  }
+
+  result.innerHTML=
+   "<b>السهم:</b> "+symbol+"<br>"+
+   "<b>السوق:</b> "+(market==="us"?"الأمريكي":"السعودي")+"<br>"+
+   "<b>السعر:</b> "+price+
+   (market==="us"?" دولار":" ريال")+
+   (change!==undefined?"<br><b>التغير:</b> "+change:"")+
+   (changePercent!==undefined?"<br><b>نسبة التغير:</b> "+changePercent+"%":"")+
+   (time?"<br><b>وقت البيانات:</b> "+time:"")+
+   "<br><span class='demo'>تحقق من وقت تحديث البيانات قبل اتخاذ قرار التداول.</span>";
+
+ }catch(error){
+  result.innerHTML="<span class='red'>تعذر جلب البيانات: "+
+   error.message+"</span>";
+ }
 }
 </script>
 </body>
 </html>
+
+
